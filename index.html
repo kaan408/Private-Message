@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Gece Hattı · Özel Sohbet</title>
+<style>
+*{box-sizing:border-box} [hidden]{display:none!important} body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:1rem;background:#121725;color:#edf1ff;font:1rem/1.5 system-ui,sans-serif} main{width:min(100%,36rem);padding:clamp(1.2rem,5vw,2.5rem);border:1px solid #404a66;border-radius:1.5rem;background:#1b2234;box-shadow:0 1.2rem 4rem #0b0f1b} header,.row{display:flex;align-items:center;gap:.75rem} h1,h2,p{margin:0} h1{font-size:1.15rem} h2{font-size:1.65rem} section{margin-top:1.8rem} p{color:#b9c3df;margin:.5rem 0 1rem} .mark{padding:.2rem .65rem;border-radius:.6rem;color:#152035;background:#a8edc9;font-weight:800} button,input{font:inherit;border-radius:.6rem;padding:.65rem .8rem;border:1px solid #5a6686;color:inherit;background:#111827} input{width:100%;min-width:0} button{white-space:nowrap;background:#a8edc9;color:#10251d;border-color:transparent;font-weight:700;cursor:pointer} button:disabled{opacity:.55;cursor:default} :focus-visible{outline:3px solid #fdd291;outline-offset:3px} #create{width:100%} #join{margin-top:1rem} label{display:block;margin-bottom:.35rem} #code,#number{letter-spacing:.15em;font-variant-numeric:tabular-nums} .room-head{justify-content:space-between} #leave{background:#303b55;color:inherit} ol{height:clamp(10rem,40vh,22rem);overflow:auto;display:flex;flex-direction:column;gap:.5rem;list-style:none;padding:.75rem;background:#111827;border-radius:.75rem} li{align-self:flex-start;max-width:90%;padding:.4rem .65rem;border-radius:.6rem;background:#303b55;white-space:pre-wrap;overflow-wrap:anywhere} li.mine{align-self:flex-end;background:#285543} #status{margin-bottom:0;color:#ffd7a1} #status:empty{display:none}
+
+:root{color-scheme:dark}
+body{background:radial-gradient(ellipse at 50% 39%,#9e3b76 0%,#3e2058 46%,#140f2e 78%);overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 5px,#fcbcfc0d 6px 7px);mask-image:linear-gradient(transparent 48%,#000)}
+.sun{position:fixed;left:50%;top:48%;width:min(84vw,43rem);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:linear-gradient(#ffd697,#fb7da4 55%,#e34f9e);box-shadow:0 0 9rem #ff7aa87d;mask-image:linear-gradient(#000 54%,transparent 99%);pointer-events:none}
+main{position:relative;width:min(100%,31rem);background:#170f2feF;border:1px solid #ff91ce80;box-shadow:0 2rem 8rem #120a24b3,0 0 2rem #ff73b930;backdrop-filter:blur(14px)}
+header{display:block;text-align:center} h1{font-size:clamp(2.25rem,10vw,4.5rem);letter-spacing:-.08em;line-height:.95;font-weight:950;font-style:italic;text-transform:uppercase;color:#ffb2df;text-shadow:3px 3px #a8317c,0 0 2rem #f479b66b}
+header p{margin:.85rem 0 0;color:#ffd1a6;letter-spacing:.24em;font-size:.875rem;font-weight:750;text-transform:uppercase}
+section{margin-top:2rem} #join{margin-top:0} #join .row{flex-direction:column} #join button{width:100%}
+#code{text-align:center;letter-spacing:.38em;padding-left:1.15em;font-size:1.65rem;font-weight:750;border-color:#ac6099;background:#211638}
+button{background:linear-gradient(100deg,#ffb6b5,#ff8ace);color:#331330;border-radius:.7rem}
+#create{color:#f9aade;background:transparent;margin-top:.6rem;font-weight:600}
+#create:hover{background:#f686c81a} #presence{color:#ecc1e7} #leave{background:#422649} ol{background:#211638} li{background:#49335f} li.mine{background:#743b69}
+@media(max-width:380px){#send{gap:.35rem} #send button{padding-inline:.55rem}}
+</style>
+</head>
+<body>
+<div class="sun" aria-hidden="true"></div>
+<main>
+<header><h1>Gece Hattı</h1><p>Özel sohbet</p></header>
+<section id="lobby" aria-label="Sohbete katıl">
+<form id="join">
+<label for="code">Sohbet kodu</label>
+<div class="row"><input id="code" name="code" inputmode="numeric" autocomplete="off" pattern="[0-9]{5}" maxlength="5" placeholder="00000" required><button type="submit">Sohbete gir</button></div>
+</form>
+<button id="create" type="button">Yeni kod oluştur</button>
+</section>
+<section id="room" aria-label="Sohbet odası" hidden>
+<div class="row room-head"><h2>Oda <span id="number"></span></h2><button id="leave" type="button">Çık</button></div>
+<p id="presence" role="status"></p>
+<ol id="messages" aria-label="Mesajlar" role="log"></ol>
+<form id="send" class="row"><input id="message" aria-label="Mesaj" autocomplete="off" placeholder="Mesaj yaz…" maxlength="1000" required><button type="submit">Gönder</button></form>
+</section>
+<p id="status" role="status"></p>
+</main>
+<script>
+window.CHAT_API = ''; // Yayımlanan Worker adresi, ör. https://bes-hane.example.workers.dev
+
+const $ = (id) => document.getElementById(id);
+let session = null;
+let timer;
+let cursor = 0;
+
+async function api(action, data = {}) {
+  const base = window.CHAT_API.replace(/\/$/, '');
+  if (!base) throw new Error('Sohbet sunucusu henüz bağlanmadı.');
+  const result = await fetch(base + '/' + action, {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(data), signal: AbortSignal.timeout(8000)
+  });
+  const payload = await result.json();
+  if (!result.ok) throw Object.assign(new Error(payload.error), {status: result.status});
+  return payload;
+}
+
+function showLobby() {
+  session = null;
+  clearTimeout(timer);
+  $('room').hidden = true;
+  $('lobby').hidden = false;
+  $('message').value = '';
+  $('create').focus();
+}
+
+async function poll(active) {
+  try {
+    const result = await api('read', {token: active.token, after: cursor});
+    if (active !== session) return;
+    $('status').textContent = '';
+    $('presence').textContent = result.joined ? 'Arkadaşın odaya katıldı.' : 'Arkadaşının katılması bekleniyor.';
+    const log = $('messages');
+    const atBottom = log.scrollHeight - log.scrollTop - log.clientHeight < 32;
+    for (const msg of result.messages) {
+      const item = document.createElement('li');
+      item.textContent = msg.body;
+      if (msg.mine) item.className = 'mine';
+      log.append(item);
+      cursor = msg.id;
+    }
+    if (atBottom) log.scrollTop = log.scrollHeight;
+  } catch (error) {
+    if (active !== session) return;
+    if (error.status === 410) showLobby();
+    $('status').textContent = error.status === 410 ? error.message : 'Bağlantı kesildi. Tekrar deneniyor…';
+  }
+  if (active === session) timer = setTimeout(() => poll(active), 1500);
+}
+
+async function enter(action) {
+  const buttons = [$('create'), $('join').querySelector('button')];
+  if (buttons.some(button => button.disabled)) return;
+  buttons.forEach(button => button.disabled = true);
+  $('status').textContent = '';
+  try {
+    session = await api(action, {code: $('code').value});
+    $('number').textContent = session.code;
+    $('messages').replaceChildren();
+    $('lobby').hidden = true;
+    $('room').hidden = false;
+    cursor = 0;
+    $('message').focus();
+    poll(session);
+  } catch (error) { $('status').textContent = error.message; }
+  finally { buttons.forEach(button => button.disabled = false); }
+}
+$('create').onclick = () => enter('create');
+$('join').onsubmit = event => { event.preventDefault(); enter('join'); };
+$('leave').onclick = () => { showLobby(); $('status').textContent = ''; };
+$('send').onsubmit = async event => {
+  event.preventDefault();
+  const active = session;
+  const input = $('message');
+  const button = $('send').querySelector('button');
+  const body = input.value.trim();
+  if (!active || !body || button.disabled) return;
+  button.disabled = true;
+  try {
+    await api('send', {token: active.token, body});
+    if (active === session && input.value.trim() === body) input.value = '';
+  } catch (error) {
+    if (active === session) $('status').textContent = error.message;
+  } finally { button.disabled = false; }
+};
+
+$('code').addEventListener('input', ({target}) => {
+  target.value = target.value.replace(/[^0-9]/g, '').slice(0, 5);
+});
+</script>
+</body>
+</html>
