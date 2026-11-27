@@ -3,7 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>VICE COMMS // P2P</title>
+<title>VICE COMMS // 5-DIGIT P2P</title>
+<!-- PeerJS Kütüphanesi (Sunucu gerektirmez, GitHub Pages ile çalışır) -->
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,700;0,900;1,900&family=Rajdhani:wght@500;700&display=swap');
 
@@ -13,7 +15,7 @@
     --purple: #7000ff;
     --orange: #ff7b00;
     --dark: #090412;
-    --panel: rgba(15, 7, 30, 0.88);
+    --panel: rgba(15, 7, 30, 0.9);
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -41,7 +43,7 @@
 
   .container {
     width: 100%;
-    max-width: 650px;
+    max-width: 600px;
     background: var(--panel);
     backdrop-filter: blur(12px);
     border: 2px solid var(--pink);
@@ -63,7 +65,7 @@
     font-family: 'Montserrat', sans-serif;
     font-weight: 900;
     font-style: italic;
-    font-size: 2.5rem;
+    font-size: 2.3rem;
     letter-spacing: 2px;
     text-transform: uppercase;
     background: linear-gradient(to right, var(--cyan), #fff, var(--pink));
@@ -74,7 +76,7 @@
 
   .subtitle {
     color: var(--cyan);
-    font-size: 0.85rem;
+    font-size: 0.8rem;
     letter-spacing: 4px;
     text-transform: uppercase;
     font-weight: 700;
@@ -86,14 +88,14 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 15px;
-    margin-bottom: 15px;
+    margin-bottom: 20px;
   }
 
   button {
     font-family: 'Montserrat', sans-serif;
     font-weight: 900;
     text-transform: uppercase;
-    padding: 13px 18px;
+    padding: 14px;
     border: none;
     border-radius: 4px;
     cursor: pointer;
@@ -116,51 +118,58 @@
   }
   .btn-cyan:hover { background: #5ef5ff; transform: translateY(-2px); }
 
-  .btn-small {
-    padding: 8px 14px;
-    font-size: 0.8rem;
-    margin-top: 8px;
-  }
-
   .step-box {
-    background: rgba(0, 0, 0, 0.55);
+    background: rgba(0, 0, 0, 0.6);
     border: 1px solid rgba(0, 240, 255, 0.3);
     border-radius: 6px;
-    padding: 16px;
+    padding: 20px;
+    text-align: center;
     margin-bottom: 15px;
   }
 
   .step-title {
     color: var(--orange);
     font-family: 'Montserrat', sans-serif;
-    font-size: 0.9rem;
-    margin-bottom: 8px;
+    font-size: 0.85rem;
+    margin-bottom: 12px;
     text-transform: uppercase;
   }
 
-  textarea, input[type="text"] {
+  .code-display {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 3rem;
+    font-weight: 900;
+    color: var(--cyan);
+    letter-spacing: 8px;
+    margin: 15px 0;
+    text-shadow: 0 0 15px rgba(0, 240, 255, 0.6);
+  }
+
+  input[type="text"] {
     width: 100%;
     background: rgba(10, 5, 20, 0.9);
-    border: 1px solid var(--pink);
+    border: 2px solid var(--pink);
     color: var(--cyan);
-    font-family: monospace;
-    font-size: 0.85rem;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 1.8rem;
+    text-align: center;
+    letter-spacing: 6px;
     padding: 10px;
     border-radius: 4px;
     outline: none;
-    resize: none;
+    margin-bottom: 15px;
   }
 
-  textarea:focus, input[type="text"]:focus {
+  input[type="text"]:focus {
     border-color: var(--cyan);
-    box-shadow: 0 0 10px rgba(0, 240, 255, 0.4);
+    box-shadow: 0 0 15px rgba(0, 240, 255, 0.4);
   }
 
   .status-bar {
     text-align: center;
     font-size: 0.9rem;
     color: #aaa;
-    margin-top: 10px;
+    margin-top: 15px;
     font-weight: 700;
     letter-spacing: 1px;
   }
@@ -186,7 +195,7 @@
     background: rgba(0, 240, 255, 0.15);
     border: 1px solid var(--cyan);
     color: var(--cyan);
-    padding: 3px 10px;
+    padding: 4px 12px;
     border-radius: 20px;
     font-size: 0.8rem;
     font-weight: 700;
@@ -243,8 +252,10 @@
   }
 
   .chat-input-area input {
-    font-family: 'Rajdhani', sans-serif;
     font-size: 1.05rem;
+    letter-spacing: normal;
+    text-align: left;
+    margin-bottom: 0;
     color: #fff;
   }
 </style>
@@ -254,43 +265,31 @@
 <div class="container">
   <header>
     <h1>VICE COMMS</h1>
-    <div class="subtitle">Leonida P2P Şifreli Ağ // Sunucusuz</div>
+    <div class="subtitle">Leonida 5-Digit P2P Şifreli Ağ</div>
   </header>
 
   <!-- BAĞLANTI EKRANI -->
   <div id="setup-screen">
     <div class="role-select">
-      <button class="btn-pink" onclick="startHost()">1. ODA OLUŞTUR (HOST)</button>
-      <button class="btn-cyan" onclick="startGuest()">2. ODAYA KATIL (GUEST)</button>
+      <button class="btn-pink" onclick="startHost()">1. ODA OLUŞTUR</button>
+      <button class="btn-cyan" onclick="startGuest()">2. ODAYA KATIL</button>
     </div>
 
     <!-- HOST PANELİ -->
     <div id="host-panel" class="hidden">
       <div class="step-box">
-        <div class="step-title">ADIM 1: Bağlantı Kodunu Kopyala ve Karşı Tarafa Gönder</div>
-        <textarea id="host-offer" rows="3" readonly placeholder="Kod oluşturuluyor..."></textarea>
-        <button class="btn-cyan btn-small" onclick="copyText('host-offer')">KODU KOPYALA</button>
-      </div>
-
-      <div class="step-box">
-        <div class="step-title">ADIM 2: Karşı Tarafın Sana Verdiği Yanıt Kodunu Yapıştır</div>
-        <textarea id="host-answer-input" rows="3" placeholder="Karşı taraftan gelen yanıt kodunu buraya yapıştır..."></textarea>
-        <button class="btn-pink btn-small" onclick="connectHost()">SOHBETİ BAŞLAT</button>
+        <div class="step-title">Arkadaşına Söyleyeceğin 5 Haneli Oda Kodun:</div>
+        <div id="my-code" class="code-display">-----</div>
+        <p style="font-size:0.85rem; color:#aaa;">Karşı taraf bu kodu girdiğinde bağlantı otomatik kurulacak.</p>
       </div>
     </div>
 
     <!-- GUEST PANELİ -->
     <div id="guest-panel" class="hidden">
       <div class="step-box">
-        <div class="step-title">ADIM 1: Oda Sahibinin Verdiği Kodu Buraya Yapıştır</div>
-        <textarea id="guest-offer-input" rows="3" placeholder="1. tarafın kodunu buraya yapıştır..."></textarea>
-        <button class="btn-pink btn-small" onclick="createGuestAnswer()">YANIT KODU OLUŞTUR</button>
-      </div>
-
-      <div id="guest-answer-box" class="step-box hidden">
-        <div class="step-title">ADIM 2: Oluşan Bu Kodu Kopyala ve Oda Sahibine Gönder</div>
-        <textarea id="guest-answer" rows="3" readonly placeholder="Yanıt kodu hazırlanıyor..."></textarea>
-        <button class="btn-cyan btn-small" onclick="copyText('guest-answer')">YANIT KODUNU KOPYALA</button>
+        <div class="step-title">Oda Sahibinin Verdiği 5 Haneli Kodu Gir</div>
+        <input type="text" id="target-code-input" maxlength="5" placeholder="12345">
+        <button class="btn-pink" onclick="connectToHost()">SOHBETE BAĞLAN</button>
       </div>
     </div>
 
@@ -301,7 +300,7 @@
   <div id="chat-screen" class="hidden">
     <div class="chat-header">
       <span class="badge">● P2P BAĞLANTI AKTİF</span>
-      <button class="btn-pink btn-small" style="margin:0; padding: 5px 10px;" onclick="location.reload()">BAĞLANTIYI KES</button>
+      <button class="btn-pink" style="padding: 5px 12px; font-size: 0.8rem;" onclick="location.reload()">BAĞLANTIYI KES</button>
     </div>
 
     <div id="messages"></div>
@@ -314,114 +313,87 @@
 </div>
 
 <script>
-  let pc;
-  let dataChannel;
-
-  // Sunucusuz saf P2P bağlantısı (3. parti STUN/API olmadan yerel ağ adaylarını toplar)
-  const rtcConfig = { iceServers: [] };
+  let peer;
+  let conn;
 
   function setStatus(msg) {
     document.getElementById('status-text').innerText = msg;
   }
 
-  function copyText(id) {
-    const el = document.getElementById(id);
-    el.select();
-    navigator.clipboard.writeText(el.value);
-    setStatus("KOD PANOYA KOPYALANDI!");
+  // 5 haneli rastgele kod üretici
+  function generateRandom5Digit() {
+    return Math.floor(10000 + Math.random() * 90000).toString();
   }
 
-  function setupDataChannel(channel) {
-    dataChannel = channel;
-    dataChannel.onopen = () => {
-      document.getElementById('setup-screen').classList.add('hidden');
-      document.getElementById('chat-screen').classList.remove('hidden');
-      addMessage("Sistem: Doğrudan P2P tüneli kuruldu. Mesajlar hiçbir sunucudan geçmiyor.", "peer");
-    };
-    dataChannel.onmessage = (e) => {
-      addMessage(e.data, "peer");
-    };
-    dataChannel.onclose = () => {
-      alert("Karşı taraf bağlantıyı kapattı.");
-      location.reload();
-    };
-  }
-
-  // 1. TARAF (HOST) İŞLEMLERİ
-  async function startHost() {
+  function startHost() {
     document.getElementById('host-panel').classList.remove('hidden');
     document.getElementById('guest-panel').classList.add('hidden');
-    setStatus("DAVET KODU OLUŞTURULUYOR...");
+    
+    const code = generateRandom5Digit();
+    document.getElementById('my-code').innerText = code;
+    setStatus("ODAYA BAĞLANILMASI BEKLENİYOR...");
 
-    pc = new RTCPeerConnection(rtcConfig);
-    const channel = pc.createDataChannel("vice-chat");
-    setupDataChannel(channel);
+    // PeerJS nesnesi oluşturuluyor
+    peer = new Peer(code);
 
-    pc.onicecandidate = (e) => {
-      if (e.candidate === null) {
-        const code = btoa(JSON.stringify(pc.localDescription));
-        document.getElementById('host-offer').value = code;
-        setStatus("KOD HAZIR! KARŞI TARAFA GÖNDER.");
+    peer.on('open', (id) => {
+      setStatus("ODA HAZIR! Kod: " + id);
+    });
+
+    peer.on('connection', (connection) => {
+      conn = connection;
+      setupConnection();
+    });
+
+    peer.error = (err) => {
+      if(err.type === 'unavailable-id') {
+        startHost(); // Kod çakışırsa yeniden dene
       }
     };
-
-    const offer = await pc.createOffer();
-    await pc.setLocalDescription(offer);
   }
 
-  async function connectHost() {
-    const answerCode = document.getElementById('host-answer-input').value.trim();
-    if (!answerCode) return alert("Lütfen karşı tarafın yanıt kodunu yapıştırın.");
-    try {
-      const answerDesc = JSON.parse(atob(answerCode));
-      await pc.setRemoteDescription(new RTCSessionDescription(answerDesc));
-      setStatus("BAĞLANIYOR...");
-    } catch (err) {
-      alert("Geçersiz kod formatı!");
-    }
-  }
-
-  // 2. TARAF (GUEST) İŞLEMLERİ
   function startGuest() {
     document.getElementById('guest-panel').classList.remove('hidden');
     document.getElementById('host-panel').classList.add('hidden');
-    setStatus("ODA KODU BEKLENİYOR...");
+    setStatus("ODA KODUNU GİR VE BAĞLAN'A BAS");
+    
+    peer = new Peer();
   }
 
-  async function createGuestAnswer() {
-    const offerCode = document.getElementById('guest-offer-input').value.trim();
-    if (!offerCode) return alert("Lütfen oda sahibinin kodunu yapıştırın.");
-
-    try {
-      setStatus("YANIT KODU OLUŞTURULUYOR...");
-      pc = new RTCPeerConnection(rtcConfig);
-      pc.ondatachannel = (e) => setupDataChannel(e.channel);
-
-      pc.onicecandidate = (e) => {
-        if (e.candidate === null) {
-          const code = btoa(JSON.stringify(pc.localDescription));
-          document.getElementById('guest-answer').value = code;
-          document.getElementById('guest-answer-box').classList.remove('hidden');
-          setStatus("YANIT KODU HAZIR! ODA SAHİBİNE GÖNDER.");
-        }
-      };
-
-      const offerDesc = JSON.parse(atob(offerCode));
-      await pc.setRemoteDescription(new RTCSessionDescription(offerDesc));
-      const answer = await pc.createAnswer();
-      await pc.setLocalDescription(answer);
-    } catch (err) {
-      alert("Geçersiz oda kodu!");
+  function connectToHost() {
+    const code = document.getElementById('target-code-input').value.trim();
+    if(code.length !== 5) {
+      return alert("Lütfen 5 haneli geçerli bir kod girin!");
     }
+
+    setStatus("BAĞLANIYOR...");
+    conn = peer.connect(code);
+    setupConnection();
   }
 
-  // MESAJLAŞMA İŞLEMLERİ
+  function setupConnection() {
+    conn.on('open', () => {
+      document.getElementById('setup-screen').classList.add('hidden');
+      document.getElementById('chat-screen').classList.remove('hidden');
+      addMessage("Sistem: 5 haneli kod üzerinden şifreli P2P tüneli kuruldu!", "peer");
+    });
+
+    conn.on('data', (data) => {
+      addMessage(data, "peer");
+    });
+
+    conn.on('close', () => {
+      alert("Karşı taraf bağlantıyı kesti.");
+      location.reload();
+    });
+  }
+
   function sendMsg() {
     const input = document.getElementById('msg-input');
     const text = input.value.trim();
-    if (!text || !dataChannel || dataChannel.readyState !== "open") return;
+    if(!text || !conn || conn.open !== true) return;
 
-    dataChannel.send(text);
+    conn.send(text);
     addMessage(text, "me");
     input.value = "";
   }
