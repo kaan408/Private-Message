@@ -1,139 +1,447 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="tr">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="referrer" content="no-referrer">
-<title>Gece Hattı · Özel Sohbet</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VICE COMMS // P2P</title>
 <style>
-*{box-sizing:border-box} [hidden]{display:none!important} body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:1rem;background:#121725;color:#edf1ff;font:1rem/1.5 system-ui,sans-serif} main{width:min(100%,36rem);padding:clamp(1.2rem,5vw,2.5rem);border:1px solid #404a66;border-radius:1.5rem;background:#1b2234;box-shadow:0 1.2rem 4rem #0b0f1b} header,.row{display:flex;align-items:center;gap:.75rem} h1,h2,p{margin:0} h1{font-size:1.15rem} h2{font-size:1.65rem} section{margin-top:1.8rem} p{color:#b9c3df;margin:.5rem 0 1rem} .mark{padding:.2rem .65rem;border-radius:.6rem;color:#152035;background:#a8edc9;font-weight:800} button,input{font:inherit;border-radius:.6rem;padding:.65rem .8rem;border:1px solid #5a6686;color:inherit;background:#111827} input{width:100%;min-width:0} button{white-space:nowrap;background:#a8edc9;color:#10251d;border-color:transparent;font-weight:700;cursor:pointer} button:disabled{opacity:.55;cursor:default} :focus-visible{outline:3px solid #fdd291;outline-offset:3px} #create{width:100%} #join{margin-top:1rem} label{display:block;margin-bottom:.35rem} #code,#number{letter-spacing:.15em;font-variant-numeric:tabular-nums} .room-head{justify-content:space-between} #leave{background:#303b55;color:inherit} ol{height:clamp(10rem,40vh,22rem);overflow:auto;display:flex;flex-direction:column;gap:.5rem;list-style:none;padding:.75rem;background:#111827;border-radius:.75rem} li{align-self:flex-start;max-width:90%;padding:.4rem .65rem;border-radius:.6rem;background:#303b55;white-space:pre-wrap;overflow-wrap:anywhere} li.mine{align-self:flex-end;background:#285543} #status{margin-bottom:0;color:#ffd7a1} #status:empty{display:none}
+  @import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,700;0,900;1,900&family=Rajdhani:wght@500;700&display=swap');
 
-:root{color-scheme:dark}
-body{background:radial-gradient(ellipse at 50% 39%,#9e3b76 0%,#3e2058 46%,#140f2e 78%);overflow-x:hidden}
-body::before{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 5px,#fcbcfc0d 6px 7px);mask-image:linear-gradient(transparent 48%,#000)}
-.sun{position:fixed;left:50%;top:48%;width:min(84vw,43rem);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:linear-gradient(#ffd697,#fb7da4 55%,#e34f9e);box-shadow:0 0 9rem #ff7aa87d;mask-image:linear-gradient(#000 54%,transparent 99%);pointer-events:none}
-main{position:relative;width:min(100%,31rem);background:#170f2feF;border:1px solid #ff91ce80;box-shadow:0 2rem 8rem #120a24b3,0 0 2rem #ff73b930;backdrop-filter:blur(14px)}
-header{display:block;text-align:center} h1{font-size:clamp(2.25rem,10vw,4.5rem);letter-spacing:-.08em;line-height:.95;font-weight:950;font-style:italic;text-transform:uppercase;color:#ffb2df;text-shadow:3px 3px #a8317c,0 0 2rem #f479b66b}
-header p{margin:.85rem 0 0;color:#ffd1a6;letter-spacing:.24em;font-size:.875rem;font-weight:750;text-transform:uppercase}
-section{margin-top:2rem} #join{margin-top:0} #join .row{flex-direction:column} #join button{width:100%}
-#code{text-align:center;letter-spacing:.38em;padding-left:1.15em;font-size:1.65rem;font-weight:750;border-color:#ac6099;background:#211638}
-button{background:linear-gradient(100deg,#ffb6b5,#ff8ace);color:#331330;border-radius:.7rem}
-#create{color:#f9aade;background:transparent;margin-top:.6rem;font-weight:600}
-#create:hover{background:#f686c81a} #presence{color:#ecc1e7} #leave{background:#422649} ol{background:#211638} li{background:#49335f} li.mine{background:#743b69}
-@media(max-width:380px){#send{gap:.35rem} #send button{padding-inline:.55rem}}
+  :root {
+    --pink: #ff2a85;
+    --cyan: #00f0ff;
+    --purple: #7000ff;
+    --orange: #ff7b00;
+    --dark: #090412;
+    --panel: rgba(15, 7, 30, 0.88);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: linear-gradient(135deg, #1a0633 0%, #3d0944 45%, #ff4e50 100%);
+    background-attachment: fixed;
+    color: #fff;
+    font-family: 'Rajdhani', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 15px;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(0deg, rgba(0,0,0,0.15) 0px, rgba(0,0,0,0.15) 1px, transparent 1px, transparent 3px);
+    pointer-events: none;
+    z-index: 10;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 650px;
+    background: var(--panel);
+    backdrop-filter: blur(12px);
+    border: 2px solid var(--pink);
+    box-shadow: 0 0 25px rgba(255, 42, 133, 0.4), inset 0 0 20px rgba(0, 240, 255, 0.2);
+    border-radius: 8px;
+    padding: 25px;
+    position: relative;
+    z-index: 2;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 20px;
+    border-bottom: 1px solid rgba(255, 42, 133, 0.4);
+    padding-bottom: 15px;
+  }
+
+  h1 {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-style: italic;
+    font-size: 2.5rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    background: linear-gradient(to right, var(--cyan), #fff, var(--pink));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 3px 3px 0px rgba(255, 42, 133, 0.3);
+  }
+
+  .subtitle {
+    color: var(--cyan);
+    font-size: 0.85rem;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+
+  .hidden { display: none !important; }
+
+  .role-select {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-bottom: 15px;
+  }
+
+  button {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    text-transform: uppercase;
+    padding: 13px 18px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    letter-spacing: 1px;
+    transition: all 0.2s ease;
+  }
+
+  .btn-pink {
+    background: var(--pink);
+    color: #fff;
+    box-shadow: 0 0 15px rgba(255, 42, 133, 0.6);
+  }
+  .btn-pink:hover { background: #ff4797; transform: translateY(-2px); }
+
+  .btn-cyan {
+    background: var(--cyan);
+    color: var(--dark);
+    box-shadow: 0 0 15px rgba(0, 240, 255, 0.6);
+  }
+  .btn-cyan:hover { background: #5ef5ff; transform: translateY(-2px); }
+
+  .btn-small {
+    padding: 8px 14px;
+    font-size: 0.8rem;
+    margin-top: 8px;
+  }
+
+  .step-box {
+    background: rgba(0, 0, 0, 0.55);
+    border: 1px solid rgba(0, 240, 255, 0.3);
+    border-radius: 6px;
+    padding: 16px;
+    margin-bottom: 15px;
+  }
+
+  .step-title {
+    color: var(--orange);
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.9rem;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+  }
+
+  textarea, input[type="text"] {
+    width: 100%;
+    background: rgba(10, 5, 20, 0.9);
+    border: 1px solid var(--pink);
+    color: var(--cyan);
+    font-family: monospace;
+    font-size: 0.85rem;
+    padding: 10px;
+    border-radius: 4px;
+    outline: none;
+    resize: none;
+  }
+
+  textarea:focus, input[type="text"]:focus {
+    border-color: var(--cyan);
+    box-shadow: 0 0 10px rgba(0, 240, 255, 0.4);
+  }
+
+  .status-bar {
+    text-align: center;
+    font-size: 0.9rem;
+    color: #aaa;
+    margin-top: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+  .status-bar span { color: var(--cyan); }
+
+  /* Chat Ekranı */
+  #chat-screen {
+    display: flex;
+    flex-direction: column;
+    height: 450px;
+  }
+
+  .chat-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(255, 42, 133, 0.4);
+    margin-bottom: 10px;
+  }
+
+  .badge {
+    background: rgba(0, 240, 255, 0.15);
+    border: 1px solid var(--cyan);
+    color: var(--cyan);
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+
+  #messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: rgba(0, 0, 0, 0.4);
+    border-radius: 6px;
+    margin-bottom: 12px;
+  }
+
+  .msg {
+    max-width: 78%;
+    padding: 10px 14px;
+    border-radius: 6px;
+    font-size: 1.05rem;
+    line-height: 1.35;
+    word-wrap: break-word;
+  }
+
+  .msg.me {
+    align-self: flex-end;
+    background: linear-gradient(135deg, var(--pink), #b8005c);
+    color: #fff;
+    border-bottom-right-radius: 0;
+    box-shadow: 0 4px 12px rgba(255, 42, 133, 0.3);
+  }
+
+  .msg.peer {
+    align-self: flex-start;
+    background: rgba(0, 240, 255, 0.15);
+    border: 1px solid var(--cyan);
+    color: #fff;
+    border-bottom-left-radius: 0;
+  }
+
+  .msg-time {
+    display: block;
+    font-size: 0.7rem;
+    opacity: 0.7;
+    margin-top: 4px;
+    text-align: right;
+  }
+
+  .chat-input-area {
+    display: flex;
+    gap: 10px;
+  }
+
+  .chat-input-area input {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.05rem;
+    color: #fff;
+  }
 </style>
 </head>
 <body>
-<div class="sun" aria-hidden="true"></div>
-<main>
-<header><h1>Gece Hattı</h1><p>Özel sohbet</p></header>
-<section id="lobby" aria-label="Sohbete katıl">
-<form id="join">
-<label for="code">Sohbet kodu</label>
-<div class="row"><input id="code" name="code" inputmode="numeric" autocomplete="off" pattern="[0-9]{5}" maxlength="5" placeholder="00000" required><button type="submit">Sohbete gir</button></div>
-</form>
-<button id="create" type="button">Yeni kod oluştur</button>
-</section>
-<section id="room" aria-label="Sohbet odası" hidden>
-<div class="row room-head"><h2>Oda <span id="number"></span></h2><button id="leave" type="button">Çık</button></div>
-<p id="presence" role="status"></p>
-<ol id="messages" aria-label="Mesajlar" role="log"></ol>
-<form id="send" class="row"><input id="message" aria-label="Mesaj" autocomplete="off" placeholder="Mesaj yaz…" maxlength="1000" required><button type="submit">Gönder</button></form>
-</section>
-<p id="status" role="status"></p>
-</main>
+
+<div class="container">
+  <header>
+    <h1>VICE COMMS</h1>
+    <div class="subtitle">Leonida P2P Şifreli Ağ // Sunucusuz</div>
+  </header>
+
+  <!-- BAĞLANTI EKRANI -->
+  <div id="setup-screen">
+    <div class="role-select">
+      <button class="btn-pink" onclick="startHost()">1. ODA OLUŞTUR (HOST)</button>
+      <button class="btn-cyan" onclick="startGuest()">2. ODAYA KATIL (GUEST)</button>
+    </div>
+
+    <!-- HOST PANELİ -->
+    <div id="host-panel" class="hidden">
+      <div class="step-box">
+        <div class="step-title">ADIM 1: Bağlantı Kodunu Kopyala ve Karşı Tarafa Gönder</div>
+        <textarea id="host-offer" rows="3" readonly placeholder="Kod oluşturuluyor..."></textarea>
+        <button class="btn-cyan btn-small" onclick="copyText('host-offer')">KODU KOPYALA</button>
+      </div>
+
+      <div class="step-box">
+        <div class="step-title">ADIM 2: Karşı Tarafın Sana Verdiği Yanıt Kodunu Yapıştır</div>
+        <textarea id="host-answer-input" rows="3" placeholder="Karşı taraftan gelen yanıt kodunu buraya yapıştır..."></textarea>
+        <button class="btn-pink btn-small" onclick="connectHost()">SOHBETİ BAŞLAT</button>
+      </div>
+    </div>
+
+    <!-- GUEST PANELİ -->
+    <div id="guest-panel" class="hidden">
+      <div class="step-box">
+        <div class="step-title">ADIM 1: Oda Sahibinin Verdiği Kodu Buraya Yapıştır</div>
+        <textarea id="guest-offer-input" rows="3" placeholder="1. tarafın kodunu buraya yapıştır..."></textarea>
+        <button class="btn-pink btn-small" onclick="createGuestAnswer()">YANIT KODU OLUŞTUR</button>
+      </div>
+
+      <div id="guest-answer-box" class="step-box hidden">
+        <div class="step-title">ADIM 2: Oluşan Bu Kodu Kopyala ve Oda Sahibine Gönder</div>
+        <textarea id="guest-answer" rows="3" readonly placeholder="Yanıt kodu hazırlanıyor..."></textarea>
+        <button class="btn-cyan btn-small" onclick="copyText('guest-answer')">YANIT KODUNU KOPYALA</button>
+      </div>
+    </div>
+
+    <div class="status-bar">DURUM: <span id="status-text">ROL SEÇİMİ BEKLENİYOR</span></div>
+  </div>
+
+  <!-- SOHBET EKRANI -->
+  <div id="chat-screen" class="hidden">
+    <div class="chat-header">
+      <span class="badge">● P2P BAĞLANTI AKTİF</span>
+      <button class="btn-pink btn-small" style="margin:0; padding: 5px 10px;" onclick="location.reload()">BAĞLANTIYI KES</button>
+    </div>
+
+    <div id="messages"></div>
+
+    <div class="chat-input-area">
+      <input type="text" id="msg-input" placeholder="Şifreli mesajını yaz..." onkeypress="if(event.key==='Enter') sendMsg()">
+      <button class="btn-cyan" onclick="sendMsg()">GÖNDER</button>
+    </div>
+  </div>
+</div>
+
 <script>
-window.CHAT_API = ''; // Yayımlanan Worker adresi, ör. https://bes-hane.example.workers.dev
+  let pc;
+  let dataChannel;
 
-const $ = (id) => document.getElementById(id);
-let session = null;
-let timer;
-let cursor = 0;
+  // Sunucusuz saf P2P bağlantısı (3. parti STUN/API olmadan yerel ağ adaylarını toplar)
+  const rtcConfig = { iceServers: [] };
 
-async function api(action, data = {}) {
-  const base = window.CHAT_API.replace(/\/$/, '');
-  if (!base) throw new Error('Sohbet sunucusu henüz bağlanmadı.');
-  const result = await fetch(base + '/' + action, {
-    method: 'POST', headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify(data), signal: AbortSignal.timeout(8000)
-  });
-  const payload = await result.json();
-  if (!result.ok) throw Object.assign(new Error(payload.error), {status: result.status});
-  return payload;
-}
-
-function showLobby() {
-  session = null;
-  clearTimeout(timer);
-  $('room').hidden = true;
-  $('lobby').hidden = false;
-  $('message').value = '';
-  $('create').focus();
-}
-
-async function poll(active) {
-  try {
-    const result = await api('read', {token: active.token, after: cursor});
-    if (active !== session) return;
-    $('status').textContent = '';
-    $('presence').textContent = result.joined ? 'Arkadaşın odaya katıldı.' : 'Arkadaşının katılması bekleniyor.';
-    const log = $('messages');
-    const atBottom = log.scrollHeight - log.scrollTop - log.clientHeight < 32;
-    for (const msg of result.messages) {
-      const item = document.createElement('li');
-      item.textContent = msg.body;
-      if (msg.mine) item.className = 'mine';
-      log.append(item);
-      cursor = msg.id;
-    }
-    if (atBottom) log.scrollTop = log.scrollHeight;
-  } catch (error) {
-    if (active !== session) return;
-    if (error.status === 410) showLobby();
-    $('status').textContent = error.status === 410 ? error.message : 'Bağlantı kesildi. Tekrar deneniyor…';
+  function setStatus(msg) {
+    document.getElementById('status-text').innerText = msg;
   }
-  if (active === session) timer = setTimeout(() => poll(active), 1500);
-}
 
-async function enter(action) {
-  const buttons = [$('create'), $('join').querySelector('button')];
-  if (buttons.some(button => button.disabled)) return;
-  buttons.forEach(button => button.disabled = true);
-  $('status').textContent = '';
-  try {
-    session = await api(action, {code: $('code').value});
-    $('number').textContent = session.code;
-    $('messages').replaceChildren();
-    $('lobby').hidden = true;
-    $('room').hidden = false;
-    cursor = 0;
-    $('message').focus();
-    poll(session);
-  } catch (error) { $('status').textContent = error.message; }
-  finally { buttons.forEach(button => button.disabled = false); }
-}
-$('create').onclick = () => enter('create');
-$('join').onsubmit = event => { event.preventDefault(); enter('join'); };
-$('leave').onclick = () => { showLobby(); $('status').textContent = ''; };
-$('send').onsubmit = async event => {
-  event.preventDefault();
-  const active = session;
-  const input = $('message');
-  const button = $('send').querySelector('button');
-  const body = input.value.trim();
-  if (!active || !body || button.disabled) return;
-  button.disabled = true;
-  try {
-    await api('send', {token: active.token, body});
-    if (active === session && input.value.trim() === body) input.value = '';
-  } catch (error) {
-    if (active === session) $('status').textContent = error.message;
-  } finally { button.disabled = false; }
-};
+  function copyText(id) {
+    const el = document.getElementById(id);
+    el.select();
+    navigator.clipboard.writeText(el.value);
+    setStatus("KOD PANOYA KOPYALANDI!");
+  }
 
-$('code').addEventListener('input', ({target}) => {
-  target.value = target.value.replace(/[^0-9]/g, '').slice(0, 5);
-});
+  function setupDataChannel(channel) {
+    dataChannel = channel;
+    dataChannel.onopen = () => {
+      document.getElementById('setup-screen').classList.add('hidden');
+      document.getElementById('chat-screen').classList.remove('hidden');
+      addMessage("Sistem: Doğrudan P2P tüneli kuruldu. Mesajlar hiçbir sunucudan geçmiyor.", "peer");
+    };
+    dataChannel.onmessage = (e) => {
+      addMessage(e.data, "peer");
+    };
+    dataChannel.onclose = () => {
+      alert("Karşı taraf bağlantıyı kapattı.");
+      location.reload();
+    };
+  }
+
+  // 1. TARAF (HOST) İŞLEMLERİ
+  async function startHost() {
+    document.getElementById('host-panel').classList.remove('hidden');
+    document.getElementById('guest-panel').classList.add('hidden');
+    setStatus("DAVET KODU OLUŞTURULUYOR...");
+
+    pc = new RTCPeerConnection(rtcConfig);
+    const channel = pc.createDataChannel("vice-chat");
+    setupDataChannel(channel);
+
+    pc.onicecandidate = (e) => {
+      if (e.candidate === null) {
+        const code = btoa(JSON.stringify(pc.localDescription));
+        document.getElementById('host-offer').value = code;
+        setStatus("KOD HAZIR! KARŞI TARAFA GÖNDER.");
+      }
+    };
+
+    const offer = await pc.createOffer();
+    await pc.setLocalDescription(offer);
+  }
+
+  async function connectHost() {
+    const answerCode = document.getElementById('host-answer-input').value.trim();
+    if (!answerCode) return alert("Lütfen karşı tarafın yanıt kodunu yapıştırın.");
+    try {
+      const answerDesc = JSON.parse(atob(answerCode));
+      await pc.setRemoteDescription(new RTCSessionDescription(answerDesc));
+      setStatus("BAĞLANIYOR...");
+    } catch (err) {
+      alert("Geçersiz kod formatı!");
+    }
+  }
+
+  // 2. TARAF (GUEST) İŞLEMLERİ
+  function startGuest() {
+    document.getElementById('guest-panel').classList.remove('hidden');
+    document.getElementById('host-panel').classList.add('hidden');
+    setStatus("ODA KODU BEKLENİYOR...");
+  }
+
+  async function createGuestAnswer() {
+    const offerCode = document.getElementById('guest-offer-input').value.trim();
+    if (!offerCode) return alert("Lütfen oda sahibinin kodunu yapıştırın.");
+
+    try {
+      setStatus("YANIT KODU OLUŞTURULUYOR...");
+      pc = new RTCPeerConnection(rtcConfig);
+      pc.ondatachannel = (e) => setupDataChannel(e.channel);
+
+      pc.onicecandidate = (e) => {
+        if (e.candidate === null) {
+          const code = btoa(JSON.stringify(pc.localDescription));
+          document.getElementById('guest-answer').value = code;
+          document.getElementById('guest-answer-box').classList.remove('hidden');
+          setStatus("YANIT KODU HAZIR! ODA SAHİBİNE GÖNDER.");
+        }
+      };
+
+      const offerDesc = JSON.parse(atob(offerCode));
+      await pc.setRemoteDescription(new RTCSessionDescription(offerDesc));
+      const answer = await pc.createAnswer();
+      await pc.setLocalDescription(answer);
+    } catch (err) {
+      alert("Geçersiz oda kodu!");
+    }
+  }
+
+  // MESAJLAŞMA İŞLEMLERİ
+  function sendMsg() {
+    const input = document.getElementById('msg-input');
+    const text = input.value.trim();
+    if (!text || !dataChannel || dataChannel.readyState !== "open") return;
+
+    dataChannel.send(text);
+    addMessage(text, "me");
+    input.value = "";
+  }
+
+  function addMessage(text, sender) {
+    const box = document.getElementById('messages');
+    const div = document.createElement('div');
+    div.className = `msg ${sender}`;
+
+    const time = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+    div.innerHTML = `${escapeHtml(text)}<span class="msg-time">${time}</span>`;
+
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function escapeHtml(str) {
+    return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+  }
 </script>
+
 </body>
 </html>
