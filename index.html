@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>VICE COMMS // 5-DIGIT P2P</title>
-<!-- PeerJS Kütüphanesi (Sunucu gerektirmez, GitHub Pages ile çalışır) -->
+<!-- PeerJS: signaling server establishes connections; chat uses WebRTC data channels. -->
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,700;0,900;1,900&family=Rajdhani:wght@500;700&display=swap');
@@ -258,162 +258,38 @@
     margin-bottom: 0;
     color: #fff;
   }
+
+  .tools {display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.tools button{padding:8px;font-size:.75rem} input[type=password]{width:100%;padding:12px;background:#090412;color:white;border:1px solid var(--cyan);margin:8px 0} .msg{overflow-wrap:anywhere} #chat-screen{height:min(65vh,550px)} .chat-input-area input{min-width:0} a{color:var(--cyan)} .note{font-size:.85rem;color:#bbb} #qr{background:white;padding:8px;width:fit-content;margin:10px auto} @media(max-width:420px){.container{padding:12px}h1{font-size:1.7rem}button{font-size:.7rem;padding:9px}}
 </style>
-</head>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#090412"><script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script></head>
 <body>
 
-<div class="container">
-  <header>
-    <h1>VICE COMMS</h1>
-    <div class="subtitle">Leonida 5-Digit P2P Şifreli Ağ</div>
-  </header>
-
-  <!-- BAĞLANTI EKRANI -->
-  <div id="setup-screen">
-    <div class="role-select">
-      <button class="btn-pink" onclick="startHost()">1. ODA OLUŞTUR</button>
-      <button class="btn-cyan" onclick="startGuest()">2. ODAYA KATIL</button>
-    </div>
-
-    <!-- HOST PANELİ -->
-    <div id="host-panel" class="hidden">
-      <div class="step-box">
-        <div class="step-title">Arkadaşına Söyleyeceğin 5 Haneli Oda Kodun:</div>
-        <div id="my-code" class="code-display">-----</div>
-        <p style="font-size:0.85rem; color:#aaa;">Karşı taraf bu kodu girdiğinde bağlantı otomatik kurulacak.</p>
-      </div>
-    </div>
-
-    <!-- GUEST PANELİ -->
-    <div id="guest-panel" class="hidden">
-      <div class="step-box">
-        <div class="step-title">Oda Sahibinin Verdiği 5 Haneli Kodu Gir</div>
-        <input type="text" id="target-code-input" maxlength="5" placeholder="12345">
-        <button class="btn-pink" onclick="connectToHost()">SOHBETE BAĞLAN</button>
-      </div>
-    </div>
-
-    <div class="status-bar">DURUM: <span id="status-text">ROL SEÇİMİ BEKLENİYOR</span></div>
-  </div>
-
-  <!-- SOHBET EKRANI -->
-  <div id="chat-screen" class="hidden">
-    <div class="chat-header">
-      <span class="badge">● P2P BAĞLANTI AKTİF</span>
-      <button class="btn-pink" style="padding: 5px 12px; font-size: 0.8rem;" onclick="location.reload()">BAĞLANTIYI KES</button>
-    </div>
-
-    <div id="messages"></div>
-
-    <div class="chat-input-area">
-      <input type="text" id="msg-input" placeholder="Şifreli mesajını yaz..." onkeypress="if(event.key==='Enter') sendMsg()">
-      <button class="btn-cyan" onclick="sendMsg()">GÖNDER</button>
-    </div>
-  </div>
-</div>
-
+<div class="container"><header><h1>VICE COMMS</h1><div class="subtitle">LEONIDA // V2.0</div><button class="btn-cyan" id="lang">EN / TR</button></header>
+<div id="setup"><div class="role-select"><button class="btn-pink" id="host" data-tr="ODA OLUŞTUR" data-en="CREATE ROOM"></button><button class="btn-cyan" id="join" data-tr="ODAYA KATIL" data-en="JOIN ROOM"></button></div><input id="code" type="text" maxlength="5" inputmode="numeric" autocomplete="off" placeholder="12345"><input id="secret" type="password" autocomplete="off" placeholder="Room passphrase (12+ characters)"><p class="note" data-tr="Oda kodu ve en az 12 karakterli ortak parola gerekir. Parolayı güvenli bir kanaldan paylaş." data-en="Use the room code and a shared passphrase of at least 12 characters. Share it through a trusted channel."></p><div id="qr" class="hidden"></div><div id="status-text" class="status-bar" role="status"></div></div>
+<div id="chat-screen" class="hidden"><div class="chat-header"><span class="badge" id="count"></span><button class="btn-pink" id="leave" data-tr="AYRIL" data-en="LEAVE"></button></div><div id="messages" aria-live="polite"></div><div class="tools"><button class="btn-cyan" id="file" data-tr="DOSYA" data-en="FILE"></button><button class="btn-cyan" id="voice" data-tr="SESİ AÇ" data-en="VOICE ON"></button><button class="btn-pink" id="mute" data-tr="SESİ KAPAT" data-en="VOICE OFF"></button><button class="btn-cyan" id="clear" data-tr="TEMİZLE" data-en="CLEAR"></button></div><input type="file" id="picker" hidden><div id="audio"></div><div class="chat-input-area"><input type="text" id="msg-input" maxlength="4000" autocomplete="off" spellcheck="false"><button class="btn-cyan" id="send" data-tr="GÖNDER" data-en="SEND"></button></div></div><p class="note" data-tr="Geçici oturum • Kalıcı mesaj kaydı yok • Dosya indirmek isteğe bağlıdır." data-en="Ephemeral session • No persistent message storage • File downloads are optional."></p></div>
 <script>
-  let peer;
-  let conn;
-
-  function setStatus(msg) {
-    document.getElementById('status-text').innerText = msg;
-  }
-
-  // 5 haneli rastgele kod üretici
-  function generateRandom5Digit() {
-    return Math.floor(10000 + Math.random() * 90000).toString();
-  }
-
-  function startHost() {
-    document.getElementById('host-panel').classList.remove('hidden');
-    document.getElementById('guest-panel').classList.add('hidden');
-    
-    const code = generateRandom5Digit();
-    document.getElementById('my-code').innerText = code;
-    setStatus("ODAYA BAĞLANILMASI BEKLENİYOR...");
-
-    // PeerJS nesnesi oluşturuluyor
-    peer = new Peer(code);
-
-    peer.on('open', (id) => {
-      setStatus("ODA HAZIR! Kod: " + id);
-    });
-
-    peer.on('connection', (connection) => {
-      conn = connection;
-      setupConnection();
-    });
-
-    peer.error = (err) => {
-      if(err.type === 'unavailable-id') {
-        startHost(); // Kod çakışırsa yeniden dene
-      }
-    };
-  }
-
-  function startGuest() {
-    document.getElementById('guest-panel').classList.remove('hidden');
-    document.getElementById('host-panel').classList.add('hidden');
-    setStatus("ODA KODUNU GİR VE BAĞLAN'A BAS");
-    
-    peer = new Peer();
-  }
-
-  function connectToHost() {
-    const code = document.getElementById('target-code-input').value.trim();
-    if(code.length !== 5) {
-      return alert("Lütfen 5 haneli geçerli bir kod girin!");
-    }
-
-    setStatus("BAĞLANIYOR...");
-    conn = peer.connect(code);
-    setupConnection();
-  }
-
-  function setupConnection() {
-    conn.on('open', () => {
-      document.getElementById('setup-screen').classList.add('hidden');
-      document.getElementById('chat-screen').classList.remove('hidden');
-      addMessage("Sistem: 5 haneli kod üzerinden şifreli P2P tüneli kuruldu!", "peer");
-    });
-
-    conn.on('data', (data) => {
-      addMessage(data, "peer");
-    });
-
-    conn.on('close', () => {
-      alert("Karşı taraf bağlantıyı kesti.");
-      location.reload();
-    });
-  }
-
-  function sendMsg() {
-    const input = document.getElementById('msg-input');
-    const text = input.value.trim();
-    if(!text || !conn || conn.open !== true) return;
-
-    conn.send(text);
-    addMessage(text, "me");
-    input.value = "";
-  }
-
-  function addMessage(text, sender) {
-    const box = document.getElementById('messages');
-    const div = document.createElement('div');
-    div.className = `msg ${sender}`;
-
-    const time = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
-    div.innerHTML = `${escapeHtml(text)}<span class="msg-time">${time}</span>`;
-
-    box.appendChild(div);
-    box.scrollTop = box.scrollHeight;
-  }
-
-  function escapeHtml(str) {
-    return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-  }
-</script>
-
-</body>
-</html>
+const $=id=>document.getElementById(id), enc=new TextEncoder(), dec=new TextDecoder();
+let lang='tr', peer, host=false, key, room, links=new Map(), calls=new Map(), stream, urls=[], epoch=0, pending=new Set();
+const opts={debug:0,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'}]}};
+const t=(a,b)=>lang==='tr'?a:b; function translate(){document.documentElement.lang=lang;document.querySelectorAll('[data-tr]').forEach(e=>e.textContent=e.dataset[lang]);$('msg-input').placeholder=t('Mesaj yaz','Write a message');$('secret').placeholder=t('Oda parolası (12+ karakter)','Room passphrase (12+ characters)');} $('lang').onclick=()=>{lang=lang==='tr'?'en':'tr';translate()};translate();
+function status(s){$('status-text').textContent=s} function randomCode(){let a=new Uint32Array(1);do{crypto.getRandomValues(a)}while(a[0]>=4294890000);return String(10000+a[0]%90000)}
+async function derive(secret,code){let k=await crypto.subtle.importKey('raw',enc.encode(secret),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:enc.encode('vice-v2:'+code),iterations:600000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function seal(obj){let iv=crypto.getRandomValues(new Uint8Array(12));let data=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,enc.encode(JSON.stringify(obj)));return {iv:Array.from(iv),data}}
+async function unseal(p){if(!p||!Array.isArray(p.iv)||p.iv.length!==12||!(p.data instanceof ArrayBuffer)||p.data.byteLength>1500000)throw Error('packet');return JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(p.iv)},key,p.data)))}
+function add(text,me=false){let d=document.createElement('div');d.className='msg '+(me?'me':'peer');d.textContent=text;$('messages').append(d);while($('messages').children.length>200)$('messages').firstChild.remove();$('messages').scrollTop=$('messages').scrollHeight;return d}
+function clear(){urls.forEach(u=>URL.revokeObjectURL(u));urls=[];$('messages').replaceChildren();$('msg-input').value='';$('picker').value=''}
+function update(){ $('count').textContent='● '+(links.size+1)+' / P2P';} function show(){ $('setup').classList.add('hidden');$('chat-screen').classList.remove('hidden');update() }
+function stopVoice(){stream?.getTracks().forEach(x=>x.stop());stream=null;for(let c of calls.values())c.close();calls.clear();$('audio').replaceChildren()}
+function reset(){epoch++;stopVoice();clear();let old=peer;peer=null;links.clear();pending.clear();key=null;room=null;try{old?.destroy()}catch{}$('secret').value='';$('code').value='';$('qr').replaceChildren();$('qr').classList.add('hidden');$('setup').classList.remove('hidden');$('chat-screen').classList.add('hidden');$('host').disabled=$('join').disabled=false;status('')}
+$('leave').onclick=reset;$('clear').onclick=clear;addEventListener('pagehide',reset);addEventListener('pageshow',e=>{if(e.persisted)reset()});
+async function start(isHost){if(peer)return;let pass=$('secret').value;let code=isHost?randomCode():$('code').value.trim();if(pass.length<12||!/^\d{5}$/.test(code)){status(t('Kod veya parola geçersiz','Invalid code or passphrase'));return}let e=++epoch;host=isHost;room=code;$('host').disabled=$('join').disabled=true;try{key=await derive(pass,code);if(e!==epoch)return;$('secret').value='';let p=peer=isHost?new Peer('vice-v2-'+code,opts):new Peer(opts);p.on('error',()=>{if(peer===p){reset();status(t('Bağlantı hatası. Tekrar dene.','Connection error. Retry.'))}});p.on('disconnected',()=>{if(peer===p){reset();status('Signaling disconnected')}});p.on('open',()=>{if(peer!==p)return;if(host){$('code').value=code;status(t('Oda hazır: ','Room ready: ')+code);let u=new URL(location.href);u.search='';u.hash='room='+code;if(window.QRCode){$('qr').classList.remove('hidden');new QRCode($('qr'),{text:u.href,width:128,height:128})}}else attach(p.connect('vice-v2-'+code,{reliable:true}),false)});p.on('connection',c=>{if(peer!==p||!host||links.size+pending.size>=7){c.close();return}attach(c,true)});p.on('call',c=>{if(!links.has(c.peer)||!stream){c.close();return}if(calls.has(c.peer)){c.close();return}bindCall(c);c.answer(stream)});}catch{reset();status('HTTPS / Web Crypto required')}}
+$('host').onclick=()=>start(true);$('join').onclick=()=>start(false);let match=location.hash.match(/^#room=(\d{5})$/);if(match)$('code').value=match[1];
+function attach(c,incoming){let e=epoch, authenticated=false, timer=setTimeout(()=>c.close(),20000);pending.add(c);c.on('open',async()=>{try{if(!incoming)c.send(await seal({type:'hello'}))}catch{c.close()}});c.on('data',async packet=>{try{let obj=await unseal(packet);if(e!==epoch)return;if(!authenticated){if(obj.type!==(incoming?'hello':'welcome'))throw Error('auth');authenticated=true;clearTimeout(timer);pending.delete(c);links.set(c.peer,c);if(incoming)c.send(await seal({type:'welcome'}));show();return}if(obj.type==='text'&&typeof obj.text==='string'&&obj.text.length<=4000){add(obj.text);if(host)await broadcast(obj,c.peer)}else if(obj.type==='file'&&typeof obj.name==='string'&&typeof obj.bytes==='string'&&obj.bytes.length<=1400000){renderFile(obj);if(host)await broadcast(obj,c.peer)}else throw Error('invalid')}catch{c.close()}});let closed=()=>{clearTimeout(timer);pending.delete(c);if(e!==epoch)return;links.delete(c.peer);calls.get(c.peer)?.close();update();if(!host){reset();status(t('Bağlantı kapandı veya parola yanlış','Disconnected or wrong passphrase'))}else if(!links.size){stopVoice();clear();$('chat-screen').classList.add('hidden');$('setup').classList.remove('hidden')}};c.on('close',closed);c.on('error',()=>{c.close();closed()})}
+async function broadcast(obj,except){let e=epoch,p=await seal(obj);if(e!==epoch)return;for(let [id,c] of links)if(id!==except&&c.open)c.send(p)}
+async function send(){let text=$('msg-input').value.trim();if(!text||!links.size)return;$('msg-input').value='';try{await broadcast({type:'text',text});add(text,true)}catch{add('Send failed')}}$('send').onclick=send;$('msg-input').onkeydown=e=>{if(e.key==='Enter')send()};
+function renderFile(o,me=false){let raw=atob(o.bytes),bytes=Uint8Array.from(raw,x=>x.charCodeAt(0)),url=URL.createObjectURL(new Blob([bytes],{type:'application/octet-stream'}));urls.push(url);let d=add(o.name.slice(0,180),me),a=document.createElement('a');a.href=url;a.download=o.name.replace(/[\/]/g,'_').slice(0,180);a.textContent=' ↓ Download';d.append(a)}
+$('file').onclick=()=>$('picker').click();$('picker').onchange=async()=>{let f=$('picker').files[0];$('picker').value='';if(!f||!links.size)return;if(f.size>1024*1024){add('Max file size: 1 MiB');return}let e=epoch;try{let bytes=new Uint8Array(await f.arrayBuffer());if(e!==epoch)return;let o={type:'file',name:f.name,bytes:btoa(Array.from(bytes,x=>String.fromCharCode(x)).join(''))};await broadcast(o);if(e===epoch)renderFile(o,true)}catch{add('File transfer failed')}};
+function bindCall(c){calls.set(c.peer,c);c.on('stream',s=>{let a=document.createElement('audio');a.autoplay=true;a.controls=true;a.srcObject=s;$('audio').append(a);c.on('close',()=>{a.srcObject=null;a.remove()})});c.on('close',()=>{if(calls.get(c.peer)===c)calls.delete(c.peer)})}
+$('voice').onclick=async()=>{let e=epoch;try{if(!stream){let s=await navigator.mediaDevices.getUserMedia({audio:true,video:false});if(e!==epoch){s.getTracks().forEach(x=>x.stop());return}stream=s}for(let id of links.keys())if(!calls.has(id))bindCall(peer.call(id,stream));add(t('Mikrofon açık. Karşı taraf da sesi açmalı.','Microphone on. Other peer must enable voice too.'))}catch{add('Microphone unavailable')}};$('mute').onclick=stopVoice;
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script></body></html>
