@@ -1,12 +1,12 @@
 <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:7000ff,50:ff2a85,100:ff7b00&height=220&section=header&text=VICE%20COMMS&fontSize=65&fontColor=ffffff&animation=fadeIn&desc=LEONIDA%20%2F%2F%205-DIGIT%20P2P&descAlignY=75" alt="VICE COMMS" width="100%" />
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:7000ff,50:ff2a85,100:ff7b00&height=220&section=header&text=VICE%20COMMS&fontSize=65&fontColor=ffffff&animation=fadeIn&desc=LEONIDA%20%2F%2F%20V2.0&descAlignY=75" alt="VICE COMMS" width="100%" />
 
 ### CONNECT. COMMUNICATE. DISCONNECT.
 
-**Five digits. Two users. One connection.**
+**Five digits. One room. No persistent chat history.**
 
-A GTA VI-inspired, browser-based, real-time peer-to-peer messaging experience.
+A GTA VI-inspired, browser-based, real-time peer-to-peer communication experience.
 
 ![WebRTC](https://img.shields.io/badge/WebRTC-P2P-00f0ff?style=for-the-badge&logo=webrtc&logoColor=black)
 ![PeerJS](https://img.shields.io/badge/PeerJS-1.5.4-ff2a85?style=for-the-badge)
@@ -15,7 +15,11 @@ A GTA VI-inspired, browser-based, real-time peer-to-peer messaging experience.
 ![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=flat-square&logo=html5&logoColor=white)
 ![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=flat-square&logo=css3&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=black)
-![UI Language](https://img.shields.io/badge/UI-Turkish-ff2a85?style=flat-square)
+![UI Language](https://img.shields.io/badge/UI-TR%20%7C%20EN-ff2a85?style=flat-square)
+
+![Version](https://img.shields.io/badge/Version-2.0-ff2a85?style=for-the-badge)
+![Privacy](https://img.shields.io/badge/Chat%20Storage-None-00f0ff?style=for-the-badge)
+![Encryption](https://img.shields.io/badge/AES-256%20GCM-7000ff?style=for-the-badge)
 
 [About](#-about-the-project) • [Features](#-features) • [Installation](#-installation) • [Security](#-security--privacy) • [Roadmap](#-roadmap)
 
@@ -25,137 +29,137 @@ A GTA VI-inspired, browser-based, real-time peer-to-peer messaging experience.
 
 ## 🌴 About the Project
 
-**VICE COMMS** is a lightweight web application that enables one-to-one messaging through a five-digit room code, without requiring an account. Neon colors, sunset gradients, and retro scanlines bring the atmosphere of Leonida to a modern communication interface.
+**VICE COMMS V2.0 — Next Generation** is an account-free, browser-based communication application inspired by the neon atmosphere of Leonida. Create a room, share a five-digit code and a private passphrase, and communicate without an application-managed persistent message history.
 
-The entire application lives in a single `index.html` file. No dedicated application backend, database, or build process is required. Connection establishment relies on PeerJS signaling infrastructure.
+No dedicated application backend or database is required. Internet access and external signaling services are still necessary.
 
 ## ⚡ Features
 
 | Feature | Description |
 | :--- | :--- |
-| 🔢 **Five-digit room codes** | Randomly generated connection IDs between 10000 and 99999. |
-| 💬 **Real-time messaging** | Bidirectional text messaging over WebRTC DataChannels. |
-| 👤 **Account-free access** | No registration, login, or profile creation required. |
-| 🔐 **Transport encryption** | Built-in WebRTC DTLS encryption. |
-| 🕒 **Message timestamps** | Local timestamps using Turkish time formatting. |
-| 🌆 **Neon interface** | Pink, cyan, and purple palette with retro visual effects. |
-| 📱 **Flexible layout** | CSS layout designed to accommodate different screen widths. |
-| 🧹 **Ephemeral conversations** | No persistent message history or application database. |
-| 🛡️ **HTML escaping** | Special HTML characters in incoming text are escaped. |
-| 🚀 **Static deployment** | Compatible with GitHub Pages. |
+| 🔢 Room codes | Cryptographically generated five-digit codes. |
+| 💬 Group messaging | Up to eight participants, including the host. |
+| 🎙 Voice calls | WebRTC audio with microphone on/off controls; host-to-guest connections. |
+| 📁 File sharing | Encrypted transfers up to 1 MiB; optional manual downloads. |
+| 🔐 Room passphrase | Shared passphrase of at least 12 characters. |
+| 🛡 Encryption | AES-256-GCM for text and file packets, plus WebRTC transport encryption. |
+| 📷 QR invitations | Scan with a device camera or QR reader to open the room URL. |
+| 🌐 Languages | Turkish and English interface toggle. |
+| 📱 PWA | Manifest, app icons and network-only service worker; installation depends on browser support. |
+| 🧹 Ephemeral chat | Clear the conversation or leave the room; no application-managed persistent chat storage. |
+| 🌆 Neon UI | Sunset gradients, retro scanlines and responsive layout. |
 
 ## 📡 How It Works
 
 ```mermaid
-sequenceDiagram
-    participant H as Host
-    participant S as PeerJS Signaling
-    participant G as Guest
-    H->>S: Register five-digit Peer ID
-    G->>S: Request connection using room code
-    S-->>H: Connection information
-    S-->>G: Connection information
-    H<<->>G: WebRTC DataChannel / DTLS
-    H->>G: Message
-    G->>H: Reply
+flowchart TD
+    S[PeerJS signaling] -. Connection setup .-> H[Host browser]
+    S -. Connection setup .-> A[Guest A]
+    S -. Connection setup .-> B[Guest B]
+    H <-->|Encrypted WebRTC data| A
+    H <-->|Encrypted WebRTC data| B
 ```
 
-PeerJS manages signaling to establish the connection. Messages travel over a WebRTC data channel; depending on network conditions, a TURN relay may be required.
+The host relays group messages and files between guests. Every authenticated participant shares the room encryption key. Voice calls use separate WebRTC media connections between host and guests, not a full group audio mesh.
 
 ## 🎮 Usage
 
-The current application interface is in Turkish. English translations are provided below.
-
-| Host | Guest |
-| :--- | :--- |
-| 1. Select **ODA OLUŞTUR** (Create Room). | 1. Select **ODAYA KATIL** (Join Room). |
-| 2. Wait until the room is ready. | 2. Enter the code received from your friend. |
-| 3. Share the five-digit code with your friend. | 3. Select **SOHBETE BAĞLAN** (Connect to Chat). |
-| 4. Wait for the connection to open. | 4. Start chatting. |
-
-Press **Enter** or **GÖNDER** (Send) to send a message. Select **BAĞLANTIYI KES** (Disconnect) to end the session.
+1. Open the site over HTTPS and select **EN / TR** to choose your language.
+2. Enter a strong, unique room passphrase (12 characters minimum) and select **Create Room**.
+3. Share the generated code or QR invitation. Share the passphrase separately through a trusted channel.
+4. Guests enter the code and passphrase, then select **Join Room**.
+5. Use **Send**, **File**, or **Voice On** to communicate. Both endpoints must enable voice for a call.
+6. Select **Clear** to remove local displayed messages and file links, or **Leave** to terminate your session.
 
 ## 🛠 Installation
 
-### Requirements
+### Local development
 
-- A modern browser with WebRTC support
-- Internet access and access to the PeerJS service
-- Optional Python 3 for local HTTP hosting
-
-### Run Locally
-
-Download the repository using **Code → Download ZIP**, extract the archive, and open a terminal in the project directory:
+Extract the project archive and run:
 
 ```bash
 python3 -m http.server 8000
 ```
 
-Open [localhost:8000](http://localhost:8000) in your browser. You can try the connection using two browser tabs.
+Open [localhost:8000](http://localhost:8000). Localhost supports Web Crypto in modern browsers; use HTTPS for deployment and PWA service worker registration.
 
-### Deploy to GitHub Pages
+### GitHub Pages
 
-1. Upload `index.html` and `README.md` to the repository root.
-2. Navigate to **Settings → Pages**.
-3. Choose **Deploy from a branch** as the source.
-4. Select `main` (or your default branch) and `/(root)`, then save.
-5. Once deployment completes, open the published URL shown in the Pages settings.
+Upload all project files to the repository root. In **Settings → Pages**, select **Deploy from a branch**, choose your default branch and `/(root)`, then save. Open the published HTTPS URL when deployment finishes.
+
+### Project structure
+
+```text
+VICE-COMMS/
+├── index.html              # Application UI and communication logic
+├── manifest.webmanifest    # PWA metadata
+├── sw.js                   # Network-only service worker
+├── icon-192.png            # App icon
+├── icon-512.png            # High-resolution app icon
+└── README.md               # Documentation
+```
 
 ## 🧬 Technology Stack
 
 | Technology | Purpose |
 | :--- | :--- |
-| HTML5 | Application structure |
-| CSS3 | Neon theme, interaction transitions, and layout |
-| Vanilla JavaScript | Room management, messaging, and DOM operations |
-| [PeerJS 1.5.4](https://peerjs.com/) | Peer connections and signaling |
-| [WebRTC](https://webrtc.org/) | Real-time data channels |
-| Google Fonts | Montserrat and Rajdhani typography |
-
-```text
-VICE-COMMS/
-├── index.html    # HTML, CSS, and JavaScript application
-└── README.md     # Project documentation
-```
+| HTML5 / CSS3 / JavaScript | Application and neon interface |
+| PeerJS 1.5.4 / WebRTC | Signaling, data channels and audio |
+| Web Crypto API | PBKDF2-SHA-256 (600,000 iterations), AES-256-GCM, random 96-bit IVs |
+| QRCode.js | QR invitation generation |
+| Web App Manifest / Service Worker | PWA support |
+| Google Fonts | Typography |
 
 ## 🔒 Security & Privacy
 
-WebRTC data channels are encrypted in transit using DTLS. The application does not store messages in its own database, and the displayed conversation history disappears when the page is refreshed.
+**Zero persistent chat storage is a design goal, not a guarantee of anonymity or forensic erasure.**
+
+- No application database, LocalStorage, SessionStorage or IndexedDB for messages.
+- Text and file packets are encrypted using the shared room key before transmission.
+- Chat content and temporary file URLs are held in browser memory during the session.
+- Leaving or clearing the chat removes displayed messages and revokes tracked file URLs; leaving also stops microphone tracks and destroys the peer connection.
+- The service worker does not cache chat data. No application analytics or audio recording is implemented.
 
 > [!IMPORTANT]
-> A five-digit room code is not a cryptographic password or an authentication mechanism. Anyone who knows or guesses the code may attempt to connect. There is no additional identity verification layer. For sensitive communications, use a security-audited solution.
-
-The application uses third-party dependencies, including the PeerJS CDN, default signaling service, and Google Fonts. Network information and connection metadata may be shared with these services. Peer-to-peer connections may also expose your IP address to the other participant.
+> PeerJS signaling, STUN, CDNs and font providers may observe network metadata. Participants may copy, screenshot, record or download content. A shared passphrase does not verify individual identities, and weak passphrases may be guessed offline. Group participants and the host can read room content. This application has not undergone an independent security audit.
 
 ## 🚧 Known Limitations
 
-- The current interface is designed for one-to-one text messaging; group chats are not supported.
-- Room code validation checks length only, not whether every character is a digit.
-- The room code collision handler needs to be corrected to use `peer.on('error', ...)`.
-- NAT, firewall, or signaling issues may prevent connections.
-- Automatic reconnection and incoming connection approval are not implemented.
+- Direct connectivity can fail behind restrictive NAT or firewalls; no TURN server is configured.
+- The host must remain connected for group messaging. The guest participant counter reflects local connections rather than the entire room.
+- QR joining uses an external scanner or camera; there is no built-in QR scanner.
+- Voice is host-to-guest, not full group conferencing. Voice uses WebRTC encryption rather than the application AES packet layer.
+- PWA support does not imply offline communication or a native Android APK.
+- Clearing one device does not erase another participant's messages. Manual downloads remain on disk.
+- Live multi-device interoperability, installation and security testing remain pending.
 
 ## 🗺 Roadmap
 
-The following are proposed improvements, not currently implemented features.
+### V2.0 — Implemented in source
 
-- [ ] Improved room code validation and collision handling
-- [ ] Accept or decline incoming connection requests
-- [ ] Automatic reconnection and improved error handling
-- [ ] Message delivery status and typing indicators
-- [ ] Voice messages and file transfers
-- [ ] Mobile interface improvements
-- [ ] Optional stronger authentication
+- [x] Five-digit rooms and ephemeral text chat
+- [x] Shared passphrase and encrypted text/file packets
+- [x] Host-relayed group messaging and file sharing
+- [x] Host-to-guest voice calls
+- [x] QR invitations and bilingual interface
+- [x] PWA assets and session cleanup
+
+### Proposed future improvements
+
+- [ ] Multi-device integration tests and independent security review
+- [ ] Full group voice conferencing and accurate participant counts
+- [ ] Explicit connection approval and individual identity verification
+- [ ] Delivery acknowledgments and more robust connection recovery
+
+Future changes should preserve the no-persistent-chat-storage design. No release dates are promised.
 
 ## 🤝 Contributing
 
-Use GitHub **Issues** to report bugs or suggest improvements. To contribute code, fork the repository, make your changes on a separate branch, and submit a pull request.
+Report reproducible bugs through GitHub Issues. Never include private messages, room passphrases or sensitive connection information in bug reports. Submit improvements through pull requests.
 
 ## 📄 License & Trademark Notice
 
-The project license has not been specified in this documentation. Check the license established by the repository owner for usage and redistribution terms.
-
-VICE COMMS is an independent fan-inspired design and does not claim any official affiliation with Rockstar Games or Take-Two Interactive.
+The project license has not been specified. Consult the repository owner before redistribution. VICE COMMS is an independent fan-inspired project, not affiliated with Rockstar Games or Take-Two Interactive.
 
 ---
 
@@ -163,7 +167,7 @@ VICE COMMS is an independent fan-inspired design and does not claim any official
 
 **VICE COMMS // LEONIDA NETWORK**
 
-*No account. Just a code and a connection.*
+*No account. No persistent chat history. Just a room and a connection.*
 
 If you enjoy this project, consider giving it a ⭐ on GitHub!
 
